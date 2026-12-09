@@ -38,16 +38,8 @@ function RootNavigator() {
 
   return (
     <Stack>
-      <Stack.Protected guard={isAuthenticated}>
+      <Stack.Protected guard={true}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="scan-label"
-          options={{ title: 'Scan label', headerBackTitle: 'Back' }}
-        />
-        <Stack.Screen
-          name="products/add"
-          options={{ title: 'Add Product', headerBackTitle: 'Back' }}
-        />
         <Stack.Screen
           name="products/log"
           options={{ title: 'Log Product', headerBackTitle: 'Back' }}
@@ -55,6 +47,17 @@ function RootNavigator() {
         <Stack.Screen
           name="products/edit"
           options={{ title: 'Edit Product', headerBackTitle: 'Back' }}
+        />
+      </Stack.Protected>
+
+      <Stack.Protected guard={isAuthenticated}>
+        <Stack.Screen
+          name="scan-label"
+          options={{ title: 'Scan label', headerBackTitle: 'Back' }}
+        />
+        <Stack.Screen
+          name="products/add"
+          options={{ title: 'Add Product', headerBackTitle: 'Back' }}
         />
       </Stack.Protected>
 

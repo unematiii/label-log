@@ -9,7 +9,7 @@ import {
   Toggle,
 } from '@expo/ui/swift-ui';
 import { disabled } from '@expo/ui/swift-ui/modifiers';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import {
@@ -73,7 +73,7 @@ function AccountSettingsSection({
 }: {
   onError: (message: string | null) => void;
 }) {
-  const { signOut } = useAuth();
+  const { signOut, isAuthenticated } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isLogoutAlertPresented, setIsLogoutAlertPresented] = useState(false);
 
@@ -89,6 +89,21 @@ function AccountSettingsSection({
       setIsSigningOut(false);
     }
   };
+
+  if (!isAuthenticated) {
+    return (
+      <Section
+        title="Account"
+        footer={
+          <Text>
+            Sign in to scan labels and add products with AI assistance.
+          </Text>
+        }
+      >
+        <Button label="Sign in" onPress={() => router.push('/sign-in')} />
+      </Section>
+    );
+  }
 
   return (
     <Section title="Account settings">

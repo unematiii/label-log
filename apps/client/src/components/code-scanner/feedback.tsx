@@ -10,7 +10,12 @@ import Animated, {
 import { CameraOverlay } from '@/components/camera-overlay';
 
 export type CodeScanPhase =
-  'scanning' | 'checking' | 'found' | 'not-found' | 'error';
+  | 'scanning'
+  | 'checking'
+  | 'found'
+  | 'not-found'
+  | 'not-found-offline'
+  | 'error';
 
 type CodeScanFeedbackProps = {
   phase: CodeScanPhase;
@@ -33,6 +38,10 @@ const messages = {
     title: 'New product',
     caption: 'Scan its nutrition label next',
   },
+  'not-found-offline': {
+    title: 'Not saved on this device',
+    caption: 'Sign in to scan and add it',
+  },
   error: {
     title: 'Encountered an error while looking for the product',
     caption: 'Please try again',
@@ -41,7 +50,8 @@ const messages = {
 
 export function CodeScanFeedback({ phase }: CodeScanFeedbackProps) {
   const resultProgress = useSharedValue(0);
-  const isResult = phase === 'found' || phase === 'not-found';
+  const isResult =
+    phase === 'found' || phase === 'not-found' || phase === 'not-found-offline';
 
   useEffect(() => {
     if (isResult) {
@@ -70,7 +80,8 @@ export function CodeScanFeedback({ phase }: CodeScanFeedbackProps) {
         style={[
           styles.scanFrame,
           phase === 'found' && styles.foundFrame,
-          phase === 'not-found' && styles.notFoundFrame,
+          (phase === 'not-found' || phase === 'not-found-offline') &&
+            styles.notFoundFrame,
           phase === 'error' && styles.errorFrame,
         ]}
       />
@@ -93,7 +104,8 @@ export function CodeScanFeedback({ phase }: CodeScanFeedbackProps) {
           <View
             style={[
               styles.resultCircle,
-              phase === 'not-found' && styles.notFoundCircle,
+              (phase === 'not-found' || phase === 'not-found-offline') &&
+                styles.notFoundCircle,
             ]}
           >
             <Text style={styles.resultSymbol}>

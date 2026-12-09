@@ -3,6 +3,7 @@ import { findProductByCode } from '@/database';
 import { router, useFocusEffect } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useCallback, useState } from 'react';
+import { useAuth } from '@/auth';
 
 const FeedbackDurationMs = 700;
 
@@ -11,6 +12,7 @@ function waitForFeedback() {
 }
 
 export default function IndexScreen() {
+  const { isAuthenticated } = useAuth();
   const [scanPhase, setScanPhase] = useState<CodeScanPhase>('scanning');
 
   useFocusEffect(
@@ -19,35 +21,42 @@ export default function IndexScreen() {
     }, [])
   );
 
-  const handleCodeScanned = useCallback(async (code: string) => {
-    setScanPhase('checking');
+  const handleCodeScanned = useCallback(
+    async (code: string) => {
+      setScanPhase('checking');
 
-    try {
-      const product = await findProductByCode(code);
+      try {
+        const product = await findProductByCode(code);
 
-      if (product) {
-        setScanPhase('found');
+        if (product) {
+          setScanPhase('found');
+          await waitForFeedback();
+          router.push({
+            pathname: '/products/log',
+            params: { id: product.id },
+          });
+          return;
+        }
+
+        setScanPhase(isAuthenticated ? 'not-found' : 'not-found-offline');
         await waitForFeedback();
+        if (!isAuthenticated) {
+          setScanPhase('scanning');
+          return;
+        }
         router.push({
-          pathname: '/products/log',
-          params: { id: product.id },
+          pathname: '/scan-label',
+          params: { code },
         });
-        return;
+      } catch (error) {
+        setScanPhase('error');
+        await waitForFeedback();
+        setScanPhase('scanning');
+        throw error;
       }
-
-      setScanPhase('not-found');
-      await waitForFeedback();
-      router.push({
-        pathname: '/scan-label',
-        params: { code },
-      });
-    } catch (error) {
-      setScanPhase('error');
-      await waitForFeedback();
-      setScanPhase('scanning');
-      throw error;
-    }
-  }, []);
+    },
+    [isAuthenticated]
+  );
 
   return (
     <View style={styles.container}>
